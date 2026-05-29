@@ -1,0 +1,16 @@
+{
+  "name": "kalodata-bot",
+  "version": "1.0.0",
+  "description": "毎週月曜にkalodataから条件に合う商品上位30件を取得し、Googleスプレッドシートに記録するbot",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "scrape": "node src/index.js",
+    "install:browser": "playwright install --with-deps chromium"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "googleapis": "^144.0.0",
+    "playwright": "^1.49.1"
+  }
+}

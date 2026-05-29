@@ -1,0 +1,50 @@
+# ==========================================================================
+# このファイルは、新しいリポジトリの「リポジトリ直下の .github/workflows/」
+# に置いてください（例: .github/workflows/weekly.yml）。
+# サブフォルダに置くと GitHub Actions が認識しません。
+# ==========================================================================
+name: kalodata-weekly
+
+on:
+  schedule:
+    # 毎週月曜 00:00 UTC = 月曜 09:00 JST に実行
+    - cron: "0 0 * * 1"
+  # 手動実行も可能（Actionsタブの Run workflow ボタン）
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Install Playwright (chromium)
+        run: npx playwright install --with-deps chromium
+
+      - name: Run scraper
+        env:
+          KALODATA_EMAIL: ${{ secrets.KALODATA_EMAIL }}
+          KALODATA_PASSWORD: ${{ secrets.KALODATA_PASSWORD }}
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          SHEET_NAME: ${{ vars.SHEET_NAME || 'kalodata' }}
+        run: npm start
+
+      # 失敗したときにスクショ等を成果物として残す（デバッグ用）
+      - name: Upload debug artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug
+          path: |
+            debug-*.png
+            debug-*.html
+          if-no-files-found: ignore
