@@ -3,60 +3,364 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>友だち一覧</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>EnterCommerce株式会社 | TikTok Shop支援パートナー</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0A0A0F;
+      --bg-section: #0F1117;
+      --primary: #00D4FF;
+      --accent: #FF6B00;
+      --text: #FFFFFF;
+      --subtext: #94A3B8;
+      --card-bg: #1A1A2E;
+      --card-border: #1E293B;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text);
+      font-family: 'Noto Sans JP', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    #site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      transition: background 0.3s, border-color 0.3s;
+      border-bottom: 1px solid transparent;
+    }
+    #site-header.scrolled { background: #0A0A0F; border-bottom-color: #00D4FF; }
+    .btn-orange {
+      display: inline-block;
+      background: linear-gradient(135deg, #FF6B00, #FF8C00);
+      color: #ffffff; font-weight: 700; border-radius: 8px;
+      text-align: center; cursor: pointer;
+      transition: box-shadow 0.25s, transform 0.2s;
+      text-decoration: none;
+    }
+    .btn-orange:hover { box-shadow: 0 0 20px rgba(255,107,0,0.6), 0 0 40px rgba(255,107,0,0.3); transform: translateY(-1px); }
+    .btn-cyan {
+      display: inline-block; background: transparent;
+      color: #00D4FF; border: 1px solid #00D4FF;
+      font-weight: 700; border-radius: 8px; text-align: center; cursor: pointer;
+      transition: background 0.25s, box-shadow 0.25s, transform 0.2s;
+      text-decoration: none;
+    }
+    .btn-cyan:hover { background: rgba(0,212,255,0.1); box-shadow: 0 0 16px rgba(0,212,255,0.4); transform: translateY(-1px); }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-left: 3px solid #00D4FF; border-radius: 12px;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .card:hover { box-shadow: 0 0 20px rgba(0,212,255,0.25); transform: translateY(-2px); }
+    .section-label { font-family: 'Inter',sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.25em; color: #00D4FF; text-transform: uppercase; }
+    .section-title { font-size: clamp(1.5rem,4vw,2.25rem); font-weight: 900; color: #ffffff; line-height: 1.3; }
+    .hero-bg {
+      background:
+        linear-gradient(to bottom, rgba(0,212,255,0.06) 0%, rgba(10,10,15,0) 60%),
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,212,255,0.04) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,212,255,0.04) 40px),
+        #0A0A0F;
+    }
+    .badge-pill { display: inline-block; background: rgba(0,212,255,0.15); color: #00D4FF; border: 1px solid rgba(0,212,255,0.4); border-radius: 9999px; font-size: 0.75rem; font-weight: 700; padding: 4px 14px; white-space: nowrap; }
+    .fade-in-up { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .fade-in-up.visible { opacity: 1; transform: translateY(0); }
+    .timeline-dot { width: 12px; height: 12px; background: #00D4FF; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .timeline-line { width: 2px; background: linear-gradient(to bottom, #00D4FF, rgba(0,212,255,0.1)); flex-shrink: 0; }
+    .stat-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 24px; text-align: center; }
+    .stat-number { font-family: 'Inter',sans-serif; font-size: clamp(2rem,5vw,3rem); font-weight: 900; color: #00D4FF; line-height: 1; }
+    .faq-item { border-bottom: 1px solid var(--card-border); }
+    .faq-question { width: 100%; background: none; border: none; color: #ffffff; text-align: left; cursor: pointer; font-family: 'Noto Sans JP',sans-serif; font-size: 1rem; font-weight: 700; padding: 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .faq-answer { overflow: hidden; max-height: 0; transition: max-height 0.4s ease, padding 0.3s ease; color: var(--subtext); line-height: 1.8; font-size: 0.95rem; }
+    .faq-answer.open { max-height: 400px; padding-bottom: 20px; }
+    .faq-icon { font-family: 'Inter',sans-serif; font-size: 1.5rem; color: #00D4FF; flex-shrink: 0; transition: transform 0.3s; line-height: 1; }
+    .faq-icon.open { transform: rotate(45deg); }
+    .form-input { width: 100%; background: #12122A; border: 1px solid #1E293B; color: #ffffff; border-radius: 8px; padding: 12px 16px; font-family: 'Noto Sans JP',sans-serif; font-size: 0.95rem; transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+    .form-input:focus { border-color: #00D4FF; box-shadow: 0 0 0 2px rgba(0,212,255,0.15); }
+    .form-input::placeholder { color: #475569; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
+    .form-required { color: #FF6B00; font-size: 0.75rem; margin-left: 6px; }
+    .form-optional { color: #94A3B8; font-size: 0.75rem; margin-left: 6px; }
+    .form-error { color: #FF6B00; font-size: 0.8rem; margin-top: 4px; display: none; }
+    .form-error.show { display: block; }
+    .input-error { border-color: #FF6B00 !important; }
+    .radio-group { display: flex; flex-wrap: wrap; gap: 12px; }
+    .radio-label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #ffffff; font-size: 0.95rem; }
+    .radio-label input[type="radio"] { accent-color: #00D4FF; width: 18px; height: 18px; }
+    .step-arrow { color: #00D4FF; font-size: 1.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0 4px; }
+    .hamburger-line { display: block; width: 24px; height: 2px; background: #ffffff; border-radius: 2px; transition: transform 0.3s, opacity 0.3s; }
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: block; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section-pad { padding: 80px 0; }
+    @media (max-width: 767px) {
+      .section-pad { padding: 60px 0; }
+      .btn-orange, .btn-cyan { width: 100%; display: block; padding: 16px !important; }
+      .profile-grid { grid-template-columns: 1fr !important; }
+      .footer-grid { grid-template-columns: 1fr !important; }
+      .footer-links { align-items: flex-start !important; }
+      .step-arrow { transform: rotate(90deg); }
+      #flow-steps { flex-direction: column; align-items: stretch; }
+      #flow-steps .step-arrow { padding: 4px 0; }
+    }
+    @media (min-width: 768px) {
+      .service-grid { grid-template-columns: repeat(2,1fr) !important; }
+      .why-grid { grid-template-columns: repeat(2,1fr) !important; }
+      .problem-grid { grid-template-columns: repeat(3,1fr) !important; }
+      .stats-grid { grid-template-columns: repeat(2,1fr) !important; }
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Header -->
-    <header class="header">
-      <h1 class="header-title">友だち</h1>
-      <button class="icon-btn" id="addFriendBtn" title="友だちを追加">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-          <circle cx="9" cy="7" r="4"/>
-          <line x1="19" y1="8" x2="19" y2="14"/>
-          <line x1="22" y1="11" x2="16" y2="11"/>
-        </svg>
-      </button>
-    </header>
 
-    <!-- Search Bar -->
-    <div class="search-container">
-      <div class="search-box">
-        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <input
-          type="text"
-          id="searchInput"
-          class="search-input"
-          placeholder="名前で検索"
-          autocomplete="off"
-        />
-        <button class="clear-btn" id="clearBtn" title="クリア">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
+<!-- Section 01: 固定ヘッダー -->
+<header id="site-header">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;height:64px;">
+      <a href="#hero" style="text-decoration:none;font-family:'Inter',sans-serif;font-size:1.25rem;font-weight:900;"><span style="color:#fff;">Enter</span><span style="color:#00D4FF;">Commerce</span></a>
+      <nav id="desktop-nav" style="display:flex;align-items:center;gap:28px;">
+        <a href="#problem" style="color:#94A3B8;font-size:.875rem;font-weight:500;text-decoration:none;" onmouseover="this.style.color='#00D4FF'" onmouseout="this.style.color='#94A3B8'">課題</a>
+        <a href="#solution" style="color:#94A3B8;font-size:.875rem;font-weight:500;text-decoration:none;" onmouseover="this.style.color='#00D4FF'" onmouseout="this.style.color='#94A3B8'">サービス</a>
+        <a href="#whyus" style="color:#94A3B8;font-size:.875rem;font-weight:500;text-decoration:none;" onmouseover="this.style.color='#00D4FF'" onmouseout="this.style.color='#94A3B8'">強み</a>
+        <a href="#profile" style="color:#94A3B8;font-size:.875rem;font-weight:500;text-decoration:none;" onmouseover="this.style.color='#00D4FF'" onmouseout="this.style.color='#94A3B8'">代表</a>
+        <a href="#faq" style="color:#94A3B8;font-size:.875rem;font-weight:500;text-decoration:none;" onmouseover="this.style.color='#00D4FF'" onmouseout="this.style.color='#94A3B8'">FAQ</a>
+        <a href="#contact" style="color:#94A3B8;font-size:.875rem;font-weight:500;text-decoration:none;" onmouseover="this.style.color='#00D4FF'" onmouseout="this.style.color='#94A3B8'">お問い合わせ</a>
+        <a href="#contact" class="btn-orange" style="padding:10px 20px;font-size:.875rem;">無料相談する</a>
+      </nav>
+      <button id="hamburger-btn" aria-label="メニュー" style="display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px;min-width:44px;min-height:44px;align-items:center;justify-content:center;">
+        <span class="hamburger-line" id="hline1"></span><span class="hamburger-line" id="hline2"></span><span class="hamburger-line" id="hline3"></span>
+      </button>
+    </div>
+    <div id="mobile-menu" style="background:#0A0A0F;border-top:1px solid #1E293B;padding:16px 0 20px;">
+      <nav style="display:flex;flex-direction:column;">
+        <a href="#problem" class="mobile-nav-link" style="color:#94A3B8;font-size:1rem;font-weight:500;text-decoration:none;padding:14px 0;border-bottom:1px solid #1E293B;min-height:44px;display:flex;align-items:center;">課題</a>
+        <a href="#solution" class="mobile-nav-link" style="color:#94A3B8;font-size:1rem;font-weight:500;text-decoration:none;padding:14px 0;border-bottom:1px solid #1E293B;min-height:44px;display:flex;align-items:center;">サービス</a>
+        <a href="#whyus" class="mobile-nav-link" style="color:#94A3B8;font-size:1rem;font-weight:500;text-decoration:none;padding:14px 0;border-bottom:1px solid #1E293B;min-height:44px;display:flex;align-items:center;">強み</a>
+        <a href="#profile" class="mobile-nav-link" style="color:#94A3B8;font-size:1rem;font-weight:500;text-decoration:none;padding:14px 0;border-bottom:1px solid #1E293B;min-height:44px;display:flex;align-items:center;">代表</a>
+        <a href="#faq" class="mobile-nav-link" style="color:#94A3B8;font-size:1rem;font-weight:500;text-decoration:none;padding:14px 0;border-bottom:1px solid #1E293B;min-height:44px;display:flex;align-items:center;">FAQ</a>
+        <a href="#contact" class="mobile-nav-link" style="color:#94A3B8;font-size:1rem;font-weight:500;text-decoration:none;padding:14px 0;border-bottom:1px solid #1E293B;min-height:44px;display:flex;align-items:center;">お問い合わせ</a>
+        <a href="#contact" class="btn-orange mobile-nav-link" style="margin-top:16px;padding:14px;font-size:1rem;border-radius:8px;text-align:center;">無料相談する</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- Section 02: ヒーロー -->
+<section id="hero" class="hero-bg" style="padding:140px 0 100px;">
+  <div class="container">
+    <div class="fade-in-up" style="max-width:800px;margin:0 auto;text-align:center;">
+      <p class="section-label" style="margin-bottom:20px;">TIKTOK SHOP SUPPORT PARTNER</p>
+      <h1 style="font-size:clamp(2rem,6vw,3.5rem);font-weight:900;color:#fff;line-height:1.2;margin:0 0 24px;">TikTok Shopで、売れる仕組みをつくる。</h1>
+      <p style="color:#94A3B8;font-size:clamp(.95rem,2vw,1.1rem);line-height:1.9;margin:0 0 40px;">自社ブランド・商品をTikTok Shopで売りたい。<br>でも何から始めればいいかわからない——<br>楽天・17LIVE出身のプロが、戦略設計から運用・クリエイター連携まで<br>一気通貫でご支援します。<br><span style="color:#00D4FF;font-weight:700;">TSP / CAP / TAP 全資格保有</span>の、TikTok Shop特化パートナー。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-bottom:48px;">
+        <a href="#contact" class="btn-orange" style="padding:16px 36px;font-size:1.05rem;min-width:200px;">無料で相談する</a>
+        <a href="#contact" class="btn-cyan" style="padding:16px 36px;font-size:1.05rem;min-width:200px;">資料を受け取る</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+        <span class="badge-pill">TikTok Shop 公式認定パートナー</span>
+        <span class="badge-pill">TSP / CAP / TAP 全資格取得</span>
+        <span class="badge-pill">支援実績 1,000社+</span>
       </div>
     </div>
-
-    <!-- Friends List -->
-    <main class="main">
-      <div id="friendsList" class="friends-list"></div>
-      <div id="emptyState" class="empty-state hidden">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="11" cy="11" r="8"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <p>「<span id="emptyKeyword"></span>」に一致する友だちが見つかりません</p>
-      </div>
-    </main>
   </div>
+</section>
 
-  <script src="app.js"></script>
+<!-- Section 03: 課題提起 -->
+<section id="problem" style="background:#0F1117;" class="section-pad">
+  <div class="container">
+    <div class="fade-in-up" style="text-align:center;margin-bottom:56px;">
+      <p class="section-label" style="margin-bottom:12px;">PROBLEM</p>
+      <h2 class="section-title">こんなお悩みはありませんか？</h2>
+    </div>
+    <div class="problem-grid" style="display:grid;grid-template-columns:1fr;gap:24px;margin-bottom:48px;">
+      <div class="card fade-in-up" style="padding:32px;">
+        <div style="width:48px;height:48px;background:rgba(0,212,255,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <h3 style="font-size:1.05rem;font-weight:700;color:#fff;line-height:1.5;margin:0 0 12px;">TikTok Shopを新しい販売チャネルにしたいが、何から始めればいいかわからない</h3>
+        <p style="color:#94A3B8;font-size:.9rem;line-height:1.8;margin:0;">楽天・Amazon・自社ECで実績はあっても、TikTok Shopは別物。出店設定・商品登録・運用方針など、社内に知見がなく最初の一歩が踏み出せない。</p>
+      </div>
+      <div class="card fade-in-up" style="padding:32px;">
+        <div style="width:48px;height:48px;background:rgba(0,212,255,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>
+        <h3 style="font-size:1.05rem;font-weight:700;color:#fff;line-height:1.5;margin:0 0 12px;">ライブ・ショート動画で売れると聞くが、自社でやろうとすると手が止まる</h3>
+        <p style="color:#94A3B8;font-size:.9rem;line-height:1.8;margin:0;">台本・演者・機材・配信オペレーションをどう整えればいいかわからず、担当者がいない・リソースが足りない。</p>
+      </div>
+      <div class="card fade-in-up" style="padding:32px;">
+        <div style="width:48px;height:48px;background:rgba(0,212,255,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3 style="font-size:1.05rem;font-weight:700;color:#fff;line-height:1.5;margin:0 0 12px;">クリエイター・アフィリエイターに商品を紹介してもらいたいが連携の仕方がわからない</h3>
+        <p style="color:#94A3B8;font-size:.9rem;line-height:1.8;margin:0;">誰に頼むか・どう交渉するか・効果をどう測るか、社内に知見がなく動けていない。</p>
+      </div>
+    </div>
+    <div class="fade-in-up" style="text-align:center;"><p style="color:#00D4FF;font-size:1.15rem;font-weight:700;">その課題、EnterCommerceが一気通貫で解決します。</p></div>
+  </div>
+</section>
+
+<!-- Section 04: サービス紹介 -->
+<section id="solution" style="background:#0A0A0F;" class="section-pad">
+  <div class="container">
+    <div class="fade-in-up" style="text-align:center;margin-bottom:16px;"><p class="section-label" style="margin-bottom:12px;">SOLUTION</p><h2 class="section-title">EnterCommerceが提供する支援メニュー</h2></div>
+    <div class="fade-in-up" style="text-align:center;margin-bottom:56px;"><p style="color:#94A3B8;font-size:.95rem;">TikTok Shop運営代行以外にも、各施策ごとのご支援も承っております</p></div>
+    <div class="service-grid" style="display:grid;grid-template-columns:1fr;gap:24px;margin-bottom:56px;">
+      <div class="card fade-in-up" style="padding:32px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><div style="width:40px;height:40px;background:rgba(0,212,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><h3 style="font-size:1rem;font-weight:700;color:#fff;margin:0;line-height:1.4;">TikTok Shop運営代行（TSP）</h3></div><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">戦略策定から運用・クリエイター連携まで一気通貫。自社でも複数のクリエイターアカウントを運用し、実際に販売を行う実践型支援。</p></div>
+      <div class="card fade-in-up" style="padding:32px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><div style="width:40px;height:40px;background:rgba(0,212,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div><h3 style="font-size:1rem;font-weight:700;color:#fff;margin:0;line-height:1.4;">ライブコマース内製化支援 / 運営代行</h3></div><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">配信オペレーションレクチャー・スタジオセッティング・MC/演者キャスティング・配信ナビシート制作・スタッフ育成・PDCAサイクル構築支援まで対応。</p></div>
+      <div class="card fade-in-up" style="padding:32px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><div style="width:40px;height:40px;background:rgba(0,212,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div><h3 style="font-size:1rem;font-weight:700;color:#fff;margin:0;line-height:1.4;">ショート動画制作</h3></div><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">企画・撮影・編集まで一貫対応。モデルの有無・商材ジャンルに応じてカスタマイズ可。編集のみの対応も可能。</p></div>
+      <div class="card fade-in-up" style="padding:32px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><div style="width:40px;height:40px;background:rgba(0,212,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h3 style="font-size:1rem;font-weight:700;color:#fff;margin:0;line-height:1.4;">インフルエンサーPR（TAP）</h3></div><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">2,000名以上のネットワークを活用したキャスティング・ディレクション・レポーティング。TikTok Shop誘導や広告配信にも対応。</p></div>
+      <div class="card fade-in-up" style="padding:32px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><div style="width:40px;height:40px;background:rgba(0,212,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><h3 style="font-size:1rem;font-weight:700;color:#fff;margin:0;line-height:1.4;">TikTok Shopアフィリエイト及び広告運用</h3></div><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">ターゲットコラボ運用・クリエイターディレクション・TTS広告運用。TAPとしてのコラボ支援も展開。</p></div>
+      <div class="card fade-in-up" style="padding:32px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><div style="width:40px;height:40px;background:rgba(0,212,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3 style="font-size:1rem;font-weight:700;color:#fff;margin:0;line-height:1.4;">ライブコマース演者キャスティング（CAP）</h3></div><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">ライブコマース人材キャスティング＋演者への事前レクチャー対応。</p></div>
+    </div>
+    <div class="fade-in-up" style="text-align:center;"><a href="#contact" class="btn-orange" style="padding:16px 48px;font-size:1.05rem;display:inline-block;">サービスについて詳しく相談する</a></div>
+  </div>
+</section>
+
+<!-- Section 05: 選ばれる理由 -->
+<section id="whyus" style="background:#0F1117;" class="section-pad">
+  <div class="container">
+    <div class="fade-in-up" style="text-align:center;margin-bottom:56px;"><p class="section-label" style="margin-bottom:12px;">WHY US</p><h2 class="section-title">独自の強み・差別化要因</h2></div>
+    <div class="why-grid" style="display:grid;grid-template-columns:1fr;gap:24px;">
+      <div class="card fade-in-up" style="padding:32px;"><div style="font-family:'Inter',sans-serif;font-size:2.5rem;font-weight:900;color:#00D4FF;line-height:1;margin-bottom:12px;">01</div><h3 style="font-size:.75rem;font-weight:700;color:#00D4FF;letter-spacing:.15em;text-transform:uppercase;margin:0 0 8px;">Domain Expertise</h3><h4 style="font-size:1.05rem;font-weight:700;color:#fff;margin:0 0 12px;line-height:1.4;">モールEC × SNSの圧倒的知見</h4><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0 0 16px;">楽天ECコンサルタントとしての経験・商習慣・業界ごとの成功法則を熟知。モールEC×SNS施策を多数手がけてきた知見を保有。</p><span class="badge-pill">累計支援 1,000社超</span></div>
+      <div class="card fade-in-up" style="padding:32px;"><div style="font-family:'Inter',sans-serif;font-size:2.5rem;font-weight:900;color:#00D4FF;line-height:1;margin-bottom:12px;">02</div><h3 style="font-size:.75rem;font-weight:700;color:#00D4FF;letter-spacing:.15em;text-transform:uppercase;margin:0 0 8px;">Proven Track Record</h3><h4 style="font-size:1.05rem;font-weight:700;color:#fff;margin:0 0 12px;line-height:1.4;">再現性の高いライブコマースの実績とノウハウ</h4><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0 0 16px;">機材・演者・台本・演出・KPI設定・クライアント社内調整術まで、売れるライブの成功方程式を完全内製で保有。TTSでも再現性高く実現。</p><div style="display:flex;flex-wrap:wrap;gap:8px;"><span class="badge-pill">ライブ支援 400社超</span><span class="badge-pill">台本・演出・配信・技術 完全内製化</span></div></div>
+      <div class="card fade-in-up" style="padding:32px;"><div style="font-family:'Inter',sans-serif;font-size:2.5rem;font-weight:900;color:#00D4FF;line-height:1;margin-bottom:12px;">03</div><h3 style="font-size:.75rem;font-weight:700;color:#00D4FF;letter-spacing:.15em;text-transform:uppercase;margin:0 0 8px;">Organizational Strength</h3><h4 style="font-size:1.05rem;font-weight:700;color:#fff;margin:0 0 12px;line-height:1.4;">コマースクリエイター発掘・育成の実践的ノウハウ</h4><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">17LIVE社にて培ったコマースクリエイターの発掘・育成能力をTTSに横展開。クリエイター関連事業は元17LIVEメンバーで構成。効率的なスカウト体制を構築済み。</p></div>
+      <div class="card fade-in-up" style="padding:32px;"><div style="font-family:'Inter',sans-serif;font-size:2.5rem;font-weight:900;color:#00D4FF;line-height:1;margin-bottom:12px;">04</div><h3 style="font-size:.75rem;font-weight:700;color:#00D4FF;letter-spacing:.15em;text-transform:uppercase;margin:0 0 8px;">Agility &amp; Speed</h3><h4 style="font-size:1.05rem;font-weight:700;color:#fff;margin:0 0 12px;line-height:1.4;">TikTok Shopネイティブな組織ならではの機動力</h4><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">TTS特化だからこそ、会社リソースの100%をTikTok Shopに集中投下。TSP/CAP/TAP事業をフルスピードで同時展開できる唯一の体制。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 06: 代表プロフィール -->
+<section id="profile" style="background:#0A0A0F;" class="section-pad">
+  <div class="container">
+    <div class="fade-in-up" style="text-align:center;margin-bottom:56px;"><p class="section-label" style="margin-bottom:12px;">EXECUTIVE PROFILE</p><h2 class="section-title">代表紹介・実績</h2></div>
+    <div class="profile-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;">
+      <div class="fade-in-up">
+        <div style="margin-bottom:32px;"><h3 style="font-family:'Inter',sans-serif;font-size:clamp(1.75rem,4vw,2.5rem);font-weight:900;color:#fff;margin:0 0 6px;line-height:1.1;">村井 宏海</h3><p style="color:#00D4FF;font-size:.875rem;font-weight:700;margin:0 0 4px;">代表取締役 兼 TSP事業責任者</p><p style="color:#94A3B8;font-size:.875rem;margin:0;">EC × エンタメ × 事業開発</p></div>
+        <div style="display:flex;flex-direction:column;">
+          <div style="display:flex;gap:16px;"><div style="display:flex;flex-direction:column;align-items:center;"><div class="timeline-dot"></div><div class="timeline-line" style="flex:1;min-height:80px;"></div></div><div style="padding-bottom:32px;"><p style="color:#00D4FF;font-size:.875rem;font-weight:700;margin:0 0 6px;">楽天グループ株式会社</p><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">ECコンサルタントとして累計1,000社支援。全社MVP複数回受賞。</p></div></div>
+          <div style="display:flex;gap:16px;"><div style="display:flex;flex-direction:column;align-items:center;"><div class="timeline-dot"></div></div><div style="padding-bottom:8px;"><p style="color:#00D4FF;font-size:.875rem;font-weight:700;margin:0 0 6px;">17LIVE株式会社</p><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">Global Headとしてライブコマース事業「HandsUP」立ち上げ。導入数400社・国内No.1のライブコマース支援事業へ牽引。</p></div></div>
+        </div>
+        <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;"><span class="badge-pill">ファッション</span><span class="badge-pill">美容・健康</span><span class="badge-pill">食品</span></div>
+      </div>
+      <div class="fade-in-up stats-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="stat-card"><div class="stat-number" data-target="1000" data-suffix="+">0</div><p style="color:#94A3B8;font-size:.8rem;margin:8px 0 0;line-height:1.5;">EC支援社数（ECコンサルタントとしての累計）</p></div>
+        <div class="stat-card"><div class="stat-number" data-target="400" data-suffix="+">0</div><p style="color:#94A3B8;font-size:.8rem;margin:8px 0 0;line-height:1.5;">ライブコマース・クリエイターマーケティング支援社数</p></div>
+        <div class="stat-card"><div style="font-family:'Inter',sans-serif;font-size:1.4rem;font-weight:900;color:#FF6B00;line-height:1.2;">表彰多数</div><p style="color:#94A3B8;font-size:.8rem;margin:8px 0 0;line-height:1.5;">MVP Award（楽天賞・MVPなど複数受賞）</p></div>
+        <div class="stat-card"><div style="font-family:'Inter',sans-serif;font-size:.95rem;font-weight:900;color:#00D4FF;line-height:1.5;">0→5,000万/月<br>3,000万→3億円/月</div><p style="color:#94A3B8;font-size:.8rem;margin:8px 0 0;line-height:1.5;">ECグロース実績</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 07: 導入の流れ -->
+<section id="flow" style="background:#0F1117;" class="section-pad">
+  <div class="container">
+    <div class="fade-in-up" style="text-align:center;margin-bottom:56px;"><p class="section-label" style="margin-bottom:12px;">FLOW</p><h2 class="section-title">ご支援開始まで3ステップ</h2></div>
+    <div id="flow-steps" style="display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:56px;flex-wrap:nowrap;">
+      <div class="fade-in-up" style="flex:1;min-width:0;"><div class="card" style="padding:32px;text-align:center;"><div style="font-family:'Inter',sans-serif;font-size:.75rem;font-weight:700;color:#00D4FF;letter-spacing:.2em;margin-bottom:12px;">STEP 01</div><h3 style="font-size:1.05rem;font-weight:700;color:#fff;margin:0 0 12px;line-height:1.4;">お問い合わせ・資料請求</h3><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">フォームよりお気軽にご連絡ください</p></div></div>
+      <div class="step-arrow">&#8594;</div>
+      <div class="fade-in-up" style="flex:1;min-width:0;"><div class="card" style="padding:32px;text-align:center;"><div style="font-family:'Inter',sans-serif;font-size:.75rem;font-weight:700;color:#00D4FF;letter-spacing:.2em;margin-bottom:12px;">STEP 02</div><h3 style="font-size:1.05rem;font-weight:700;color:#fff;margin:0 0 12px;line-height:1.4;">無料ヒアリング・ご提案</h3><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">貴社の課題・商材・目標をヒアリングし、最適な支援プランをご提案します</p></div></div>
+      <div class="step-arrow">&#8594;</div>
+      <div class="fade-in-up" style="flex:1;min-width:0;"><div class="card" style="padding:32px;text-align:center;"><div style="font-family:'Inter',sans-serif;font-size:.75rem;font-weight:700;color:#00D4FF;letter-spacing:.2em;margin-bottom:12px;">STEP 03</div><h3 style="font-size:1.05rem;font-weight:700;color:#fff;margin:0 0 12px;line-height:1.4;">ご契約・支援開始</h3><p style="color:#94A3B8;font-size:.875rem;line-height:1.8;margin:0;">合意後、最短スピードで支援をスタート。戦略設計から即実行体制へ移行します</p></div></div>
+    </div>
+    <div class="fade-in-up" style="text-align:center;"><a href="#contact" class="btn-orange" style="padding:16px 48px;font-size:1.05rem;display:inline-block;">まずは無料で相談してみる</a></div>
+  </div>
+</section>
+
+<!-- Section 08: FAQ -->
+<section id="faq" style="background:#0A0A0F;" class="section-pad">
+  <div class="container">
+    <div class="fade-in-up" style="text-align:center;margin-bottom:56px;"><p class="section-label" style="margin-bottom:12px;">FAQ</p><h2 class="section-title">よくあるご質問</h2></div>
+    <div class="fade-in-up" style="max-width:800px;margin:0 auto;">
+      <div class="faq-item"><button class="faq-question" data-faq="0"><span>TikTok Shopにまだ出店していなくても相談できますか？</span><span class="faq-icon" id="faq-icon-0">+</span></button><div class="faq-answer" id="faq-answer-0">はい、ご相談いただけます。出店前の戦略設計・アカウント開設サポートからご支援可能です。まずはお気軽にお問い合わせください。</div></div>
+      <div class="faq-item"><button class="faq-question" data-faq="1"><span>料金・最低発注額はどのくらいですか？</span><span class="faq-icon" id="faq-icon-1">+</span></button><div class="faq-answer" id="faq-answer-1">支援内容・規模・期間によって異なります。まずはヒアリングのうえ、個別にお見積りいたします。お気軽にご相談ください。</div></div>
+      <div class="faq-item"><button class="faq-question" data-faq="2"><span>対応できる商材ジャンルに制限はありますか？</span><span class="faq-icon" id="faq-icon-2">+</span></button><div class="faq-answer" id="faq-answer-2">ファッション・美容・健康・食品を中心に幅広いジャンルに対応しております。まずはご相談ください。</div></div>
+      <div class="faq-item"><button class="faq-question" data-faq="3"><span>全国対応していますか？</span><span class="faq-icon" id="faq-icon-3">+</span></button><div class="faq-answer" id="faq-answer-3">はい、全国対応しております。オンラインでのヒアリング・ご提案も可能です。</div></div>
+      <div class="faq-item"><button class="faq-question" data-faq="4"><span>TSP・CAP・TAPとは何ですか？</span><span class="faq-icon" id="faq-icon-4">+</span></button><div class="faq-answer" id="faq-answer-4">TikTok Shopがセラー支援（TSP）・クリエイター事動所（CAP）・広告代理店（TAP）の各領域で認定するパートナー資格です。EnterCommerceはこの3資格すべてを保有しており、TikTok Shopに関わるあらゆる支援を一社で完結できます。</div></div>
+      <div class="faq-item"><button class="faq-question" data-faq="5"><span>ライブ配信の経験がない企業でも大丈夫ですか？</span><span class="faq-icon" id="faq-icon-5">+</span></button><div class="faq-answer" id="faq-answer-5">問題ございません。台本・演者・機材・配信オペレーションまで完全内製でゼロからご支援します。未経験スタートの支援実績も多数ございます。</div></div>
+      <div class="faq-item" style="border-bottom:none;"><button class="faq-question" data-faq="6"><span>資料請求後、すぐに営業連絡が来ますか？</span><span class="faq-icon" id="faq-icon-6">+</span></button><div class="faq-answer" id="faq-answer-6">資料送付後は貴社のご都合に合わせてご連絡いたします。まずはお気軽に資料だけご請求ください。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 09: リード獲得フォーム -->
+<section id="contact" style="background:#0F1117;" class="section-pad">
+  <div class="container">
+    <div class="fade-in-up" style="text-align:center;margin-bottom:16px;"><p class="section-label" style="margin-bottom:12px;">CONTACT</p><h2 class="section-title">まずはお気軽にご相談ください</h2></div>
+    <div class="fade-in-up" style="text-align:center;margin-bottom:48px;"><p style="color:#94A3B8;font-size:.95rem;line-height:1.8;">無料相談・資料請求、どちらもこちらのフォームからお気軽にどうぞ。<br>担当者より2営業日以内にご連絡いたします。</p></div>
+    <div class="fade-in-up" style="max-width:640px;margin:0 auto;">
+      <form id="contact-form" novalidate style="background:#1A1A2E;border:1px solid #1E293B;border-radius:16px;padding:40px;">
+        <div style="margin-bottom:24px;"><label class="form-label" for="field-company">会社名<span class="form-required">必須</span></label><input class="form-input" type="text" id="field-company" name="company" placeholder="株式会社〇〇" /><p class="form-error" id="err-company">会社名を入力してください</p></div>
+        <div style="margin-bottom:24px;"><label class="form-label" for="field-name">お名前<span class="form-required">必須</span></label><input class="form-input" type="text" id="field-name" name="name" placeholder="山田 太郎" /><p class="form-error" id="err-name">お名前を入力してください</p></div>
+        <div style="margin-bottom:24px;"><label class="form-label" for="field-title">役職<span class="form-optional">任意</span></label><input class="form-input" type="text" id="field-title" name="title" placeholder="マーケティング部長" /></div>
+        <div style="margin-bottom:24px;"><label class="form-label" for="field-email">メールアドレス<span class="form-required">必須</span></label><input class="form-input" type="email" id="field-email" name="email" placeholder="taro.yamada@example.com" /><p class="form-error" id="err-email">正しいメールアドレスを入力してください</p></div>
+        <div style="margin-bottom:24px;"><label class="form-label">お問い合わせ種別<span class="form-required">必須</span></label><div class="radio-group" style="margin-top:8px;"><label class="radio-label"><input type="radio" name="inquiry_type" value="無料相談" />無料相談</label><label class="radio-label"><input type="radio" name="inquiry_type" value="資料請求" />資料請求</label><label class="radio-label"><input type="radio" name="inquiry_type" value="その他" />その他</label></div><p class="form-error" id="err-type">お問い合わせ種別を選択してください</p></div>
+        <div style="margin-bottom:24px;"><label class="form-label" for="field-message">お問い合わせ内容<span class="form-required">必須</span></label><textarea class="form-input" id="field-message" name="message" rows="5" placeholder="ご相談内容・ご質問をご記入ください" style="resize:vertical;"></textarea><p class="form-error" id="err-message">お問い合わせ内容を入力してください</p></div>
+        <div style="margin-bottom:32px;"><label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;color:#94A3B8;font-size:.875rem;line-height:1.6;"><input type="checkbox" id="field-privacy" name="privacy" style="accent-color:#00D4FF;width:18px;height:18px;margin-top:2px;flex-shrink:0;" /><span><a href="#privacy" style="color:#00D4FF;text-decoration:underline;">プライバシーポリシー</a>に同意する</span></label><p class="form-error" id="err-privacy">プライバシーポリシーへの同意が必要です</p></div>
+        <button type="submit" class="btn-orange" style="width:100%;padding:18px;font-size:1.1rem;border:none;border-radius:8px;">送信する</button>
+      </form>
+      <div id="thanks-message" style="display:none;text-align:center;background:#1A1A2E;border:1px solid #1E293B;border-radius:16px;padding:60px 40px;">
+        <div style="width:64px;height:64px;background:rgba(0,212,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <h3 style="font-size:1.4rem;font-weight:700;color:#fff;margin:0 0 12px;">お問い合わせありがとうございます。</h3>
+        <p style="color:#94A3B8;font-size:.95rem;line-height:1.8;margin:0;">担当者より2営業日以内にご連絡いたします。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 10: フッター -->
+<footer style="background:#050508;padding:60px 0 32px;">
+  <div class="container">
+    <div class="footer-grid" style="display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start;margin-bottom:40px;">
+      <div>
+        <div style="font-family:'Inter',sans-serif;font-size:1.3rem;font-weight:900;margin-bottom:20px;"><span style="color:#fff;">Enter</span><span style="color:#00D4FF;">Commerce</span></div>
+        <dl style="display:grid;gap:10px;margin:0;">
+          <div style="display:flex;gap:16px;flex-wrap:wrap;"><dt style="color:#475569;font-size:.8rem;min-width:60px;flex-shrink:0;">会社名</dt><dd style="color:#94A3B8;font-size:.875rem;margin:0;">EnterCommerce株式会社 / EnterCommerce Inc.</dd></div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;"><dt style="color:#475569;font-size:.8rem;min-width:60px;flex-shrink:0;">住所</dt><dd style="color:#94A3B8;font-size:.875rem;margin:0;">東京都目黒区上目黒4-21-12 2F-3F</dd></div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;"><dt style="color:#475569;font-size:.8rem;min-width:60px;flex-shrink:0;">設立</dt><dd style="color:#94A3B8;font-size:.875rem;margin:0;">2024年7月29日</dd></div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;"><dt style="color:#475569;font-size:.8rem;min-width:60px;flex-shrink:0;">代表</dt><dd style="color:#94A3B8;font-size:.875rem;margin:0;">村井 宏海</dd></div>
+        </dl>
+      </div>
+      <div class="footer-links" style="display:flex;flex-direction:column;gap:12px;align-items:flex-end;">
+        <a href="#privacy" style="color:#94A3B8;font-size:.875rem;text-decoration:none;" onmouseover="this.style.color='#00D4FF'" onmouseout="this.style.color='#94A3B8'">プライバシーポリシー</a>
+        <a href="#contact" class="btn-orange" style="padding:10px 24px;font-size:.875rem;border-radius:8px;">無料で相談する</a>
+      </div>
+    </div>
+    <div style="border-top:1px solid #1E293B;padding-top:24px;text-align:center;"><p style="color:#475569;font-size:.8rem;margin:0;">&copy; 2024 EnterCommerce Inc. All Rights Reserved.</p></div>
+  </div>
+</footer>
+
+<script>
+(function(){'use strict';
+function applyResponsive(){var h=document.getElementById('hamburger-btn'),n=document.getElementById('desktop-nav');if(window.innerWidth<768){h.style.display='flex';n.style.display='none';}else{h.style.display='none';n.style.display='flex';document.getElementById('mobile-menu').classList.remove('open');menuOpen=false;resetHamburger();}}
+var menuOpen=false;
+function resetHamburger(){document.getElementById('hline1').style.transform='';document.getElementById('hline2').style.opacity='';document.getElementById('hline3').style.transform='';}
+applyResponsive();window.addEventListener('resize',applyResponsive);
+document.getElementById('hamburger-btn').addEventListener('click',function(){menuOpen=!menuOpen;var m=document.getElementById('mobile-menu');if(menuOpen){m.classList.add('open');document.getElementById('hline1').style.transform='translateY(7px) rotate(45deg)';document.getElementById('hline2').style.opacity='0';document.getElementById('hline3').style.transform='translateY(-7px) rotate(-45deg)';}else{m.classList.remove('open');resetHamburger();}});
+document.querySelectorAll('.mobile-nav-link').forEach(function(l){l.addEventListener('click',function(){menuOpen=false;document.getElementById('mobile-menu').classList.remove('open');resetHamburger();});});
+window.addEventListener('scroll',function(){var h=document.getElementById('site-header');if(window.scrollY>50)h.classList.add('scrolled');else h.classList.remove('scrolled');});
+var fo=new IntersectionObserver(function(e){e.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');fo.unobserve(e.target);}});},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.fade-in-up').forEach(function(e){fo.observe(e);});
+var co=new IntersectionObserver(function(e){e.forEach(function(e){if(!e.isIntersecting)return;var el=e.target,t=parseInt(el.getAttribute('data-target'),10),s=el.getAttribute('data-suffix')||'';if(isNaN(t)||t===0)return;var dur=1800,st=null;function step(ts){if(!st)st=ts;var p=Math.min((ts-st)/dur,1),ea=1-Math.pow(1-p,3);el.textContent=Math.floor(ea*t).toLocaleString()+s;if(p<1)requestAnimationFrame(step);else el.textContent=t.toLocaleString()+s;}requestAnimationFrame(step);co.unobserve(el);});},{threshold:0.3});
+document.querySelectorAll('[data-target]').forEach(function(e){co.observe(e);});
+var openFaq=null;
+document.querySelectorAll('.faq-question').forEach(function(b){b.addEventListener('click',function(){var i=this.getAttribute('data-faq');if(openFaq===i){document.getElementById('faq-answer-'+i).classList.remove('open');document.getElementById('faq-icon-'+i).classList.remove('open');openFaq=null;}else{if(openFaq!==null){document.getElementById('faq-answer-'+openFaq).classList.remove('open');document.getElementById('faq-icon-'+openFaq).classList.remove('open');}document.getElementById('faq-answer-'+i).classList.add('open');document.getElementById('faq-icon-'+i).classList.add('open');openFaq=i;}});});
+function showErr(id,s){var e=document.getElementById(id);if(s)e.classList.add('show');else e.classList.remove('show');}
+function setErr(id,h){var e=document.getElementById(id);if(!e)return;if(h)e.classList.add('input-error');else e.classList.remove('input-error');}
+function validEmail(v){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+document.getElementById('contact-form').addEventListener('submit',function(e){e.preventDefault();var co=document.getElementById('field-company').value.trim(),na=document.getElementById('field-name').value.trim(),em=document.getElementById('field-email').value.trim(),ms=document.getElementById('field-message').value.trim(),ty=document.querySelector('input[name="inquiry_type"]:checked'),pr=document.getElementById('field-privacy').checked,ok=true;
+var cE=!co;showErr('err-company',cE);setErr('field-company',cE);if(cE)ok=false;
+var nE=!na;showErr('err-name',nE);setErr('field-name',nE);if(nE)ok=false;
+var eE=!validEmail(em);showErr('err-email',eE);setErr('field-email',eE);if(eE)ok=false;
+var tE=!ty;showErr('err-type',tE);if(tE)ok=false;
+var mE=!ms;showErr('err-message',mE);setErr('field-message',mE);if(mE)ok=false;
+var pE=!pr;showErr('err-privacy',pE);if(pE)ok=false;
+if(ok){document.getElementById('contact-form').style.display='none';var th=document.getElementById('thanks-message');th.style.display='block';window.scrollTo({top:th.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});}});
+['field-company','field-name','field-email','field-message'].forEach(function(id){var el=document.getElementById(id);if(!el)return;var k=id.replace('field-','');el.addEventListener('input',function(){showErr('err-'+k,false);setErr(id,false);});});
+document.querySelectorAll('input[name="inquiry_type"]').forEach(function(r){r.addEventListener('change',function(){showErr('err-type',false);});});
+document.getElementById('field-privacy').addEventListener('change',function(){showErr('err-privacy',false);});
+}());
+</script>
+
 </body>
 </html>
